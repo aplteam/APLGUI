@@ -1,0 +1,58 @@
+ r←ProcessMarkAPLExtensions ns;noOfLines;b;list;html;details;b1;b2;ind;list2;summary
+⍝ Converts `!> ` and `=>` to <details> and <summary>
+ r←0
+ :If ~ns.parms.markdownStrict
+     noOfLines←+/∧\~ns.emptyLines
+     list←noOfLines↑ns.markdown
+     b1←StartsCollapsible list                  ⍝ "!> " lines directly followed by a "=> " line
+     b2←'=> '∘≡¨3↑¨list
+ :AndIf ⊃b1                                     ⍝ A collapsible must start with "!> " followed by "=> "
+     noOfLines←+/∧\b1∨b2                        ⍝ Anything else, a "!> " without "=> " included, ends it
+     (list b1 b2)←noOfLines↑¨list b1 b2
+     :If 1=+/b1
+         ⍝ It's a single collapsible
+         b←b1∨b2
+         list2←3↓¨b/list
+         html←⊂'<div class="collapsible">'
+         html,←⊂'<details>'
+         html,←⊂'<summary>'
+         summary←1⊃list2
+         list2←1↓list2
+         html,←⊂ns CollapsibleSummary summary
+         html,←⊂'</summary>'
+         html,←⊂'<div class="collapsible-content">'
+         html,←⊂'<hr>'
+         html,←1⊃ns.parms ConvertMarkdown2HTML list2
+         html,←⊂'</div>'
+         html,←⊂'</details>'
+         html,←⊂'</div>'
+         ns.html,←html
+     :Else
+         ⍝ It's multiple collapsibles and therefore an accordian
+         html←⊂'<div class="accordion">'
+         :For ind :In ⍸b1
+             b←1,∧\ind↓b2
+             list2←3↓¨b/(ind-1)↓list
+             html,←⊂'<div>'
+             html,←⊂'<details>'
+             html,←⊂'<summary>'
+             summary←1⊃list2
+             list2←1↓list2
+             html,←⊂ns CollapsibleSummary summary
+             html,←⊂'</summary>'
+             html,←⊂'<div class="accordion-content">'
+             html,←⊂'<hr>'
+             html,←1⊃ns.parms ConvertMarkdown2HTML list2
+             html,←⊂'</div>'
+             html,←⊂'</details>'
+             html,←⊂'</div>'
+         :EndFor
+         html,←⊂'</div>'
+         ns.html,←html
+     :EndIf
+     ns.noOf←noOfLines
+     ns←Drop ns
+     ∆LastLineWasEmpty←1
+     r←1
+ :EndIf
+⍝Done
