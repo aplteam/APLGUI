@@ -20,5 +20,5 @@
   source: "APLSource/APLGUI",
   tags: "gui-tools,gui",
   userCommandScript: "",
-  version: "0.39.0-beta-1+40",
+  version: "0.39.0+40",
 }
